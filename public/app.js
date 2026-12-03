@@ -145,7 +145,7 @@
     $('brand-subtitle').textContent = isR6 ? 'DO RAPEL PRO GRUPO' : isCs2 ? 'DO BOMB PRO GRUPO' : 'DO NEXUS PRO GRUPO';
     $('preview-game-tag').textContent = isR6 ? 'EXEMPLO · R6' : isCs2 ? 'EXEMPLO · CS2' : 'EXEMPLO';
     $('players-footnote-text').textContent = isR6
-      ? 'Ao cadastrar, a partida mais recente vira referência. Só novas partidas Ranqueada, Padrão e Legend Division geram mensagens (Data by Stats.cc).'
+      ? 'Ao cadastrar, a partida mais recente vira referência. Só novas partidas Ranqueada e Legend Division geram mensagens (Data by Stats.cc).'
       : isCs2
         ? 'Ao cadastrar, o histórico anterior vira referência. Só novas partidas Premier e Competitivo geram mensagens (dados via Steam e Leetify).'
         : 'Ao cadastrar, o histórico anterior vira referência. Só novas partidas geram mensagens.';
@@ -371,8 +371,9 @@
     $('group-controls').hidden = !connected;
     $('connect-whatsapp').hidden = connected || qr;
     $('connect-whatsapp').textContent = wa.state === 'connecting' ? 'Aguardando conexão…' : 'Conectar com QR Code ↗';
-    $('disconnect-whatsapp').hidden = !(connected || qr || wa.state === 'connecting');
-    $('disconnect-whatsapp').textContent = connected ? 'Desconectar conta' : 'Cancelar conexão';
+    // Com erro e sem conexão, o botão também permite apagar a sessão que está travando um novo QR Code.
+    $('disconnect-whatsapp').hidden = !(connected || qr || wa.state === 'connecting' || wa.error);
+    $('disconnect-whatsapp').textContent = connected ? 'Desconectar conta' : wa.error ? 'Apagar sessão e gerar novo QR' : 'Cancelar conexão';
     $('saved-group').textContent = state.settings.whatsappGroupId ? `Destino salvo: ${state.settings.whatsappGroupName || state.settings.whatsappGroupId}` : 'Nenhum grupo salvo. Escolha o destino acima.';
     if (connected && !groupsLoaded && !groupsLoading) loadGroups(false);
     if (!connected) groupsLoaded = false;

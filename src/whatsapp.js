@@ -46,6 +46,7 @@ export class WhatsAppClient {
     this.reconnectAttempts = 0;
     this.credentialWrites = Promise.resolve();
     this.sentMessages = new Map();
+    this.webVersion = null;
   }
 
   status() {
@@ -78,6 +79,8 @@ export class WhatsAppClient {
     await mkdir(this.authDir, { recursive: true, mode: 0o700 });
     const { state, saveCreds } = await deps.useMultiFileAuthState(this.authDir);
     if (!this.enabled || generation !== this.generation) return this.status();
+    const version = await this.latestWebVersion(deps);
+    if (!this.enabled || generation !== this.generation) return this.status();
     // Library protocol/debug logs can contain keys and private chat data.
     const protocolLogger = deps.pino({ level: 'silent' });
     const sock = deps.makeWASocket({
@@ -86,6 +89,7 @@ export class WhatsAppClient {
         keys: deps.makeCacheableSignalKeyStore(state.keys, protocolLogger),
       },
       logger: protocolLogger,
+      ...(version ? { version } : {}),
       browser: deps.Browsers.ubuntu('GG Report'),
       markOnlineOnConnect: false,
       syncFullHistory: false,
@@ -118,6 +122,35 @@ export class WhatsAppClient {
     return this.status();
   }
 
+  /**
+   * O WhatsApp recusa (405, sem QR) uma versão antiga do WhatsApp Web, e a embutida no Baileys fica velha.
+   * Consulta a versão atual ao conectar; sem resposta, mantém a última obtida ou a embutida.
+   */
+  async latestWebVersion(deps) {
+    if (!deps.fetchLatestWaWebVersion) return this.webVersion;
+    try {
+      const result = await timeout(deps.fetchLatestWaWebVersion({}), 10_000, 'Tempo excedido.');
+      if (result?.isLatest && Array.isArray(result.version)) this.webVersion = result.version;
+    } catch { /* A conexão ainda é tentada com a versão conhecida. */ }
+    if (!this.webVersion) this.logger?.error?.('Não foi possível obter a versão atual do WhatsApp Web.');
+    return this.webVersion;
+  }
+
+  /** Apaga credenciais que o WhatsApp já encerrou, para o próximo "Conectar" gerar um QR Code novo. */
+  discardSession() {
+    const pending = (async () => {
+      await this.credentialWrites;
+      try {
+        await rm(this.authDir, { recursive: true, force: true });
+        this.sentMessages.clear();
+      } catch { this.logger?.error?.('Não foi possível apagar a sessão encerrada do WhatsApp.'); }
+      return this.status();
+    })().finally(() => {
+      if (this.stopping === pending) this.stopping = null;
+    });
+    this.stopping = pending;
+  }
+
   async handleConnection(sock, generation, { connection, lastDisconnect, qr }) {
     if (!this.enabled || generation !== this.generation || this.socket !== sock) return;
     if (connection === 'close') {
@@ -126,9 +159,13 @@ export class WhatsAppClient {
       const reasons = this.dependencies.DisconnectReason;
       const fatal = [reasons.loggedOut, reasons.badSession, reasons.connectionReplaced, reasons.multideviceMismatch, reasons.forbidden].filter(Number.isFinite);
       this.current = { ...INITIAL_STATUS };
-      if (fatal.includes(code)) {
+      if (code === reasons.loggedOut) {
         this.enabled = false;
-        this.current.error = 'Sessão encerrada ou inválida. Desconecte e leia um novo QR Code.';
+        this.current.error = 'O WhatsApp encerrou a sessão. Clique em Conectar para ler um novo QR Code.';
+        this.discardSession();
+      } else if (fatal.includes(code)) {
+        this.enabled = false;
+        this.current.error = 'Sessão encerrada ou inválida. Apague a sessão e leia um novo QR Code.';
       } else {
         this.current.state = 'connecting';
         this.current.error = 'Conexão interrompida. Reconectando automaticamente…';
