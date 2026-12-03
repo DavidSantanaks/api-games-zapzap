@@ -371,8 +371,9 @@
     $('group-controls').hidden = !connected;
     $('connect-whatsapp').hidden = connected || qr;
     $('connect-whatsapp').textContent = wa.state === 'connecting' ? 'Aguardando conexão…' : 'Conectar com QR Code ↗';
-    $('disconnect-whatsapp').hidden = !(connected || qr || wa.state === 'connecting');
-    $('disconnect-whatsapp').textContent = connected ? 'Desconectar conta' : 'Cancelar conexão';
+    // Com erro e sem conexão, o botão também permite apagar a sessão que está travando um novo QR Code.
+    $('disconnect-whatsapp').hidden = !(connected || qr || wa.state === 'connecting' || wa.error);
+    $('disconnect-whatsapp').textContent = connected ? 'Desconectar conta' : wa.error ? 'Apagar sessão e gerar novo QR' : 'Cancelar conexão';
     $('saved-group').textContent = state.settings.whatsappGroupId ? `Destino salvo: ${state.settings.whatsappGroupName || state.settings.whatsappGroupId}` : 'Nenhum grupo salvo. Escolha o destino acima.';
     if (connected && !groupsLoaded && !groupsLoading) loadGroups(false);
     if (!connected) groupsLoaded = false;

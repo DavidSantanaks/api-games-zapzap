@@ -112,6 +112,42 @@ test('logout does not reconnect and close cancels a scheduled restart', async t 
   assert.equal(client.status().state, 'disconnected');
 });
 
+test('the current WhatsApp Web version is used, keeping the last known one when the lookup fails', async t => {
+  let fail = false;
+  const { client, sockets } = await fixture(t, {
+    fetchLatestWaWebVersion: async () => { if (fail) throw new Error('offline'); return { version: [2, 3000, 999], isLatest: true }; },
+  });
+  await client.start();
+  assert.deepEqual(sockets[0].config.version, [2, 3000, 999]);
+  await client.close();
+  fail = true;
+  await client.start();
+  assert.deepEqual(sockets[1].config.version, [2, 3000, 999]);
+});
+
+test('without a version lookup result the library default is kept', async t => {
+  const { client, sockets } = await fixture(t, { fetchLatestWaWebVersion: async () => ({ version: [2, 3000, 1], isLatest: false }) });
+  await client.start();
+  assert.equal('version' in sockets[0].config, false);
+});
+
+test('a session ended by WhatsApp is erased so the next connect shows a new QR; other errors keep it', async t => {
+  const { client, sockets, dir } = await fixture(t);
+  const creds = join(dir, 'session', 'creds.json');
+  await client.start();
+  await writeFile(creds, 'sessao');
+  sockets[0].ev.emit('connection.update', { connection: 'close', lastDisconnect: { error: { output: { statusCode: 440 } } } });
+  await client.start();
+  assert.equal(await readFile(creds, 'utf8'), 'sessao', 'conexão substituída não apaga a sessão');
+  sockets[1].ev.emit('connection.update', { connection: 'close', lastDisconnect: { error: { output: { statusCode: 401 } } } });
+  assert.match(client.status().error, /novo QR Code/);
+  await client.start();
+  await assert.rejects(readFile(creds), { code: 'ENOENT' });
+  sockets[2].ev.emit('connection.update', { qr: 'novo' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(client.status().state, 'qr');
+});
+
 test('close while initialization is pending cannot create a late socket', async t => {
   let finishAuth;
   const { client, sockets } = await fixture(t, {
