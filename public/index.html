@@ -151,7 +151,8 @@
             <button id="connect-whatsapp" class="button button-outline button-full" type="button">Conectar com QR Code <span aria-hidden="true">↗</span></button>
             <div id="group-controls" class="group-controls" hidden><form id="group-form"><div class="group-label"><label for="whatsapp-group">Grupo de destino</label><button id="refresh-groups" type="button" class="text-link">Atualizar ↻</button></div><select id="whatsapp-group" required><option value="">Selecione um grupo</option></select><button id="save-group" class="button button-lime button-full" type="submit">Salvar grupo</button></form><p id="saved-group" class="saved-group"></p></div>
             <button id="disconnect-whatsapp" class="text-link disconnect-link" type="button" hidden>Desconectar conta</button>
-            <div class="integration-note">Conexão compartilhada entre LoL e CS2 via WhatsApp Web (Baileys, não oficial). Os envios automáticos começam com o monitor ativo.</div>
+            <details id="whatsapp-history" class="whatsapp-history" hidden><summary>Histórico da conexão <small id="whatsapp-history-count"></small></summary><ol id="whatsapp-history-list" class="whatsapp-history-list"></ol></details>
+            <div class="integration-note">Conexão compartilhada entre LoL, CS2 e R6 via WhatsApp Web (Baileys, não oficial). Os envios automáticos começam com o monitor ativo.</div>
           </section>
       </div>
 

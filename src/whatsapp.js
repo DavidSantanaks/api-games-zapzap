@@ -47,6 +47,26 @@ export class WhatsAppClient {
     this.credentialWrites = Promise.resolve();
     this.sentMessages = new Map();
     this.webVersion = null;
+    // Diagnóstico: últimas aberturas e quedas da conexão (código e motivo, nunca dados de conversa).
+    this.events = [];
+    this.badSessionStreak = 0;
+  }
+
+  /** Histórico curto da conexão para o painel e os logs. */
+  history() {
+    return this.events.map(event => ({ ...event }));
+  }
+
+  recordEvent(type, code = null, reason = null) {
+    const event = {
+      at: new Date().toISOString(), type,
+      code: Number.isFinite(code) ? code : null,
+      reason: typeof reason === 'string' ? reason.replace(/[\r\n]+/g, ' ').slice(0, 120) : null,
+    };
+    this.events.push(event);
+    if (this.events.length > 30) this.events.shift();
+    if (type === 'close') this.logger?.warn?.({ code: event.code, reason: event.reason }, 'WhatsApp desconectou');
+    else this.logger?.info?.('WhatsApp conectado');
   }
 
   status() {
@@ -156,10 +176,20 @@ export class WhatsAppClient {
     if (connection === 'close') {
       this.detach(sock);
       const code = lastDisconnect?.error?.output?.statusCode ?? lastDisconnect?.error?.statusCode;
+      this.recordEvent('close', code, lastDisconnect?.error?.message);
       const reasons = this.dependencies.DisconnectReason;
-      const fatal = [reasons.loggedOut, reasons.badSession, reasons.connectionReplaced, reasons.multideviceMismatch, reasons.forbidden].filter(Number.isFinite);
+      // O Baileys transforma qualquer erro de stream desconhecido em 500 (badSession). Quase sempre é passageiro,
+      // então só desiste depois de várias quedas 500 seguidas sem nenhuma conexão aberta no meio.
+      const badSession = code === reasons.badSession && ++this.badSessionStreak >= 3;
+      const fatal = [reasons.multideviceMismatch, reasons.forbidden].filter(Number.isFinite);
       this.current = { ...INITIAL_STATUS };
-      if (code === reasons.loggedOut) {
+      if (code === reasons.connectionReplaced) {
+        this.enabled = false;
+        this.current.error = 'Outra conexão assumiu esta sessão (o mesmo WhatsApp do GG Report aberto em outro servidor ou computador). Feche a outra e clique em Conectar.';
+      } else if (badSession) {
+        this.enabled = false;
+        this.current.error = 'O WhatsApp recusou a sessão várias vezes seguidas. Apague a sessão e leia um novo QR Code.';
+      } else if (code === reasons.loggedOut) {
         this.enabled = false;
         this.current.error = 'O WhatsApp encerrou a sessão. Clique em Conectar para ler um novo QR Code.';
         this.discardSession();
@@ -175,6 +205,8 @@ export class WhatsAppClient {
     }
     if (connection === 'open') {
       this.reconnectAttempts = 0;
+      this.badSessionStreak = 0;
+      this.recordEvent('open');
       const phone = sock.user?.id?.split(':')[0]?.split('@')[0] ?? null;
       this.current = { state: 'connected', qrDataUrl: null, phone, error: null };
       return;
@@ -260,6 +292,7 @@ export class WhatsAppClient {
       if (this.socket === sock) {
         this.detach(sock);
         sock.end(new Error('Envio interrompido.'));
+        this.recordEvent('close', null, 'Envio não confirmado: o app reiniciou a conexão');
         this.current = { ...INITIAL_STATUS, state: 'connecting', error: 'Falha no envio. Reconectando o WhatsApp…' };
         this.scheduleReconnect();
       }

@@ -292,6 +292,7 @@ O R6 usa a [API da stats.cc](https://api.stats.cc/siege/docs) (`https://api.stat
 - **Destino:** cada mensagem guarda o grupo selecionado quando a partida foi detectada. Trocar o grupo afeta só as próximas partidas.
 - **Pausas:** pausar o monitor interrompe consultas e novos envios (envios já iniciados podem terminar). Pausar um player segura os envios dele; excluí-lo cancela os envios pendentes e preserva o histórico.
 - **QR Code:** a cada conexão o app pergunta a versão atual do WhatsApp Web (o WhatsApp recusa versões antigas com erro 405 e não mostra QR). Se o WhatsApp encerrar a sessão (401), as credenciais mortas são apagadas e basta clicar em **Conectar** para ler um novo QR; em outros erros aparece o botão **Apagar sessão e gerar novo QR**.
+- **Quedas:** cada queda e reconexão fica registrada nos logs (`WhatsApp desconectou`, com código e motivo, sem dados de conversa) e na seção **WhatsApp → Histórico da conexão**. Erros passageiros reconectam sozinhos, inclusive o código 500, que o Baileys usa para qualquer erro de stream desconhecido; só três 500 seguidos sem nenhuma conexão aberta, ou outra conexão assumindo a sessão (440), deixam o WhatsApp parado esperando você.
 - **WhatsApp offline:** as partidas ficam na fila. Uma sessão salva tenta reconectar sozinha; desconectar pela interface encerra a sessão e pausa o monitor.
 
 </details>
