@@ -12,7 +12,14 @@ const MISSING_KEY = 'Configure STATS_CC_API_KEY no arquivo .env. No Docker, apli
  * Playlists que geram mensagem e entram no resumo semanal. Só as ranqueadas: o usuário tirou a Padrão
  * (`unranked`) em 24/11/2026, depois de ter incluído em 10/11/2026. Os nomes em pt-BR valem sem o config.
  */
-export const R6_PLAYLISTS = { ranked: 'Ranqueada', 'legend-division': 'Legend Division' };
+// Em 05/12/2026 o Siege separou a ranqueada em Flex (`ranked`) e Solo/Duo (`ranked-solo`), conforme o /v2/config.
+export const R6_PLAYLISTS = { ranked: 'Ranqueada Flex', 'ranked-solo': 'Ranqueada Solo/Duo', 'legend-division': 'Legend Division' };
+// Sessão de rank de cada playlist. Uma Flex jogada em dupla pode mover o rank Solo/Duo, por isso o reserva.
+const SESSION_FIELDS = {
+  ranked: ['ranked_session', 'ranked_solo_session'],
+  'ranked-solo': ['ranked_solo_session'],
+  'legend-division': ['legend_session'],
+};
 /** Dados já guardados: descarta só quem tem playlist conhecida fora das ranqueadas (ex.: Padrão). */
 export const isIgnoredR6Playlist = playlist => typeof playlist === 'string' && playlist !== '' && !Object.hasOwn(R6_PLAYLISTS, playlist);
 /** Plataformas conhecidas, usadas enquanto o /v2/config não responde. */
@@ -74,7 +81,7 @@ export function normalizeR6Match(item, { player = {}, labels = {} } = {}) {
   const enemy = team === null ? null : scores[1 - team];
   const kills = count(summary.kills) ?? 0;
   const headshots = count(summary.headshots);
-  const session = item.ranked_session || item.legend_session || null;
+  const session = SESSION_FIELDS[item.playlist].map(field => item[field]).find(value => value && typeof value === 'object') || null;
   const rankSlug = session && nonempty(session.rank) ? session.rank : null;
   const delta = session && Number.isFinite(session.rank_points_delta) ? Math.trunc(session.rank_points_delta) : null;
   return {

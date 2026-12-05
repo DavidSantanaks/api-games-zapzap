@@ -82,7 +82,7 @@ Lista criada em **06/11/2026**, a pedido do usuário. Os itens abaixo são suges
 
 ### M-012 — Partida Rápida e eventos no R6
 
-- **Situação:** só Ranqueada e Legend Division geram mensagem (`R6_PLAYLISTS` em `src/r6.js`).
+- **Situação:** só Ranqueada Solo/Duo, Ranqueada Flex e Legend Division geram mensagem (`R6_PLAYLISTS` em `src/r6.js`).
 - **Proposta:** tornar as playlists configuráveis pela interface, se o grupo quiser zoar `quick-match` ou eventos.
 
 ## Como manter esta lista
