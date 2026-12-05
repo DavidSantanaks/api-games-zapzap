@@ -353,7 +353,26 @@
       list.append(row);
     }
   }
+  // Significado dos códigos de queda do WhatsApp (Baileys), para o histórico da conexão.
+  const whatsappCodes = {
+    401: 'o WhatsApp encerrou a sessão', 403: 'conta bloqueada ou restrita pelo WhatsApp', 405: 'versão do WhatsApp Web recusada',
+    408: 'conexão perdida (sem resposta ou rede instável)', 411: 'incompatibilidade de multi-dispositivo',
+    428: 'conexão fechada pelo servidor ou pela rede', 440: 'outra conexão assumiu a sessão',
+    500: 'erro de stream do WhatsApp', 503: 'WhatsApp indisponível', 515: 'reinício pedido pelo WhatsApp (normal após ler o QR)',
+  };
+  function renderWhatsAppHistory() {
+    const events = (state.whatsappHistory || []).filter(event => event.type === 'close' || event.type === 'open').slice(-15).reverse();
+    $('whatsapp-history').hidden = !events.length;
+    const drops = events.filter(event => event.type === 'close').length;
+    $('whatsapp-history-count').textContent = `· ${drops} ${drops === 1 ? 'queda' : 'quedas'} desde que o app iniciou`;
+    $('whatsapp-history-list').replaceChildren(...events.map(event => {
+      const text = event.type === 'open' ? 'Conectado'
+        : `Caiu: ${whatsappCodes[event.code] || event.reason || 'motivo desconhecido'}${event.code ? ` (código ${event.code})` : ''}`;
+      return el('li', `whatsapp-event-${event.type}`, `${date(event.at)} · ${text}`);
+    }));
+  }
   function renderWhatsApp() {
+    renderWhatsAppHistory();
     const wa = state.whatsapp;
     const connected = wa.state === 'connected';
     const qr = wa.state === 'qr' && !!wa.qrDataUrl;

@@ -156,6 +156,7 @@ body.message-studio-open{overflow:hidden}
 .match-result.draw{color:#e6cd7d}
 .footer-credit{margin-left:auto;font-size:11px;color:#b39ecc;text-decoration:underline}
 .footer-credit-next{margin-left:12px}
+.whatsapp-history{margin-top:12px;font-size:13px;border:1px solid var(--border);border-radius:8px;padding:8px 10px}.whatsapp-history summary{cursor:pointer;font-weight:650}.whatsapp-history-list{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;color:#cfc6da}.whatsapp-history-list .whatsapp-event-close{color:#ffb4b4}
 .r6-platform-field{flex:0 0 180px}
 .dialog-external-link{margin:0 0 14px;font-size:12.5px}
 #cs2-auth-dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:22px;width:min(460px,calc(100vw - 32px))}

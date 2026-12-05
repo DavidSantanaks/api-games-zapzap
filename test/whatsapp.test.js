@@ -148,6 +148,38 @@ test('a session ended by WhatsApp is erased so the next connect shows a new QR; 
   assert.equal(client.status().state, 'qr');
 });
 
+test('a transient 500 stream error reconnects; only repeated 500s without an open stop it, and every drop is recorded', async t => {
+  const logs = [];
+  const { client, sockets } = await fixture(t);
+  client.logger = { warn: (data, message) => logs.push([message, data]), info: message => logs.push([message]) };
+  await client.start();
+  const drop = (index, code, message = 'Stream Errored (unknown)') => sockets[index].ev.emit('connection.update', {
+    connection: 'close', lastDisconnect: { error: { message, output: { statusCode: code } } },
+  });
+  drop(0, 500);
+  assert.equal(client.status().state, 'connecting', 'um 500 isolado reconecta');
+  assert.ok(client.reconnectTimer);
+  await client.close();
+  await client.start();
+  sockets[1].ev.emit('connection.update', { connection: 'open' });
+  drop(1, 500);
+  await client.close();
+  await client.start();
+  drop(2, 500);
+  await client.close();
+  await client.start();
+  drop(3, 500);
+  assert.equal(client.status().state, 'disconnected', 'três 500 seguidos sem conexão aberta param');
+  assert.match(client.status().error, /Apague a sessão/);
+  assert.deepEqual(client.history().map(event => [event.type, event.code]), [['close', 500], ['open', null], ['close', 500], ['close', 500], ['close', 500]]);
+  assert.equal(client.history()[0].reason, 'Stream Errored (unknown)');
+  assert.deepEqual(logs[0], ['WhatsApp desconectou', { code: 500, reason: 'Stream Errored (unknown)' }]);
+  await client.start();
+  drop(4, 440, 'Stream Errored (conflict)');
+  assert.match(client.status().error, /Outra conexão assumiu/);
+  assert.equal(client.reconnectTimer, null);
+});
+
 test('close while initialization is pending cannot create a late socket', async t => {
   let finishAuth;
   const { client, sockets } = await fixture(t, {

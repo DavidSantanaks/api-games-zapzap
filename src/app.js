@@ -114,6 +114,7 @@ export function createApp({ store, riot, cs2 = new Cs2Client(), r6 = new R6Clien
     },
     r6Configured: r6.configured,
     whatsapp: whatsapp.status(),
+    whatsappHistory: whatsapp.history?.() ?? [],
     monitor: monitor.status(),
     players: store.players().map(publicPlayer),
     matches: [...store.matches(100, 'lol'), ...store.matches(100, 'cs2'), ...store.matches(100, 'r6')]
