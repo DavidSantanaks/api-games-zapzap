@@ -19,7 +19,7 @@ test('normalizes a ranked match from stats.cc without inventing missing fields',
   const match = normalizeR6Match(r6Item(M1), { player: { platformLabel: 'PC' }, labels: { maps: { clubhouse: 'Clubhouse' }, ranks: { 'v7-gold-ii': 'Gold II' } } });
   assert.equal(match.id, M1);
   assert.equal(match.game, 'r6');
-  assert.equal(match.mode, 'Ranqueada');
+  assert.equal(match.mode, 'Ranqueada Flex');
   assert.equal(match.mapLabel, 'Clubhouse');
   assert.equal(match.score, '4 x 2');
   assert.equal(match.result, 'win');
@@ -38,6 +38,21 @@ test('normalizes a ranked match from stats.cc without inventing missing fields',
   assert.equal(unranked.headshotPercent, null);
   assert.equal(unranked.mapLabel, 'Oregon', 'sem config, o slug vira um nome legível');
   assert.equal(slugLabel('kafe-dostoyevsky'), 'Kafe Dostoyevsky');
+});
+
+test('Ranked Solo/Duo (ranked-solo) counts and reads its rank from ranked_solo_session', () => {
+  const session = { rank: 'v7-gold-ii', rank_points: 2810, rank_points_delta: -19, wins: 0, losses: 1, abandons: 0, created_at: '2026-12-05T21:00:00.000Z' };
+  const solo = normalizeR6Match(r6Item(M1, { playlist: 'ranked-solo', ranked_session: null, ranked_solo_session: session }), { labels: { ranks: { 'v7-gold-ii': 'Gold II' } } });
+  assert.equal(solo.mode, 'Ranqueada Solo/Duo');
+  assert.equal(solo.rankLabel, 'Gold II');
+  assert.equal(solo.rankPointsDelta, -19);
+  const flex = normalizeR6Match(r6Item(M2));
+  assert.equal(flex.mode, 'Ranqueada Flex');
+  assert.equal(flex.rankPointsDelta, 23, 'Flex usa ranked_session');
+  const duoFlex = normalizeR6Match(r6Item(M2, { ranked_session: null, ranked_solo_session: session }));
+  assert.equal(duoFlex.rankPointsDelta, -19, 'Flex em dupla que moveu o Solo/Duo');
+  const noSession = normalizeR6Match(r6Item(M1, { playlist: 'ranked-solo', ranked_session: { rank: 'v7-gold-ii', rank_points_delta: 50 } }));
+  assert.equal(noSession.rankPointsDelta, null, 'Solo/Duo não usa a sessão da Flex');
 });
 
 test('only ranked and legend-division count; Padrão (unranked) and canceled matches are ignored', () => {

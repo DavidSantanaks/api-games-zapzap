@@ -14,7 +14,7 @@ const present = value => value !== null && value !== undefined && Number.isFinit
 
 export const R6_MESSAGE_VARIABLES = [
   { key: 'jogo', label: 'Jogo', description: 'Nome do jogo da partida.', example: 'R6' },
-  { key: 'modo', label: 'Modo de jogo', description: 'Ranqueada ou Legend Division.', example: 'Ranqueada' },
+  { key: 'modo', label: 'Modo de jogo', description: 'Ranqueada Solo/Duo, Ranqueada Flex ou Legend Division.', example: 'Ranqueada Solo/Duo' },
   { key: 'resultado', label: 'Resultado', description: 'Vitória, derrota, empate, abandono ou rendição do jogador.', example: 'DERROTA' },
   { key: 'resultado_emoji', label: 'Emoji do resultado', description: '🟢 para vitória, 🔴 para derrota ou abandono e 🟡 para empate.', example: '🔴' },
   { key: 'player', label: 'Player', description: 'Nick do jogador na partida.', example: 'SeuAmigo' },
@@ -31,7 +31,7 @@ export const R6_MESSAGE_VARIABLES = [
   { key: 'hs', label: 'Headshots', description: 'Percentual de abates com tiro na cabeça.', example: '33%' },
   { key: 'aberturas', label: 'Aberturas', description: 'Abates de abertura / mortes de abertura (quem morreu primeiro no round).', example: '0/3' },
   { key: 'clutches', label: 'Clutches', description: 'Clutches vencidos (1 contra vários).', example: '0' },
-  { key: 'rank', label: 'Rank', description: 'Rank depois da partida (só Ranqueada e Legend Division).', example: 'Gold II' },
+  { key: 'rank', label: 'Rank', description: 'Rank depois da partida, da fila jogada (Solo/Duo, Flex ou Legend Division).', example: 'Gold II' },
   { key: 'pontos', label: 'Pontos', description: 'Pontos de rank ganhos ou perdidos na partida.', example: '-21' },
   { key: 'data', label: 'Data da partida', description: 'Encerramento da partida no horário de São Paulo.', example: '10/11/2026, 21:00' },
   { key: 'partida_id', label: 'Código da partida', description: 'Identificador da partida na stats.cc.', example: '0b7c5d6e-1f2a-4b3c-8d9e-0f1a2b3c4d5e' },
@@ -178,7 +178,7 @@ function previewMatch(scenario) {
   };
   if (!Object.hasOwn(scenarios, scenario)) throw new MessageConfigError('Escolha uma prévia: feed, normal ou carry.');
   return {
-    id: `preview-${scenario}`, game: 'r6', playerName: 'SeuAmigo', mode: 'Ranqueada', playlist: 'ranked',
+    id: `preview-${scenario}`, game: 'r6', playerName: 'SeuAmigo', mode: 'Ranqueada Solo/Duo', playlist: 'ranked-solo',
     platformLabel: 'PC', endedAt: new Date().toISOString(), ...scenarios[scenario],
   };
 }
