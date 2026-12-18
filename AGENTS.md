@@ -1,5 +1,7 @@
 # Instruções para trabalhar neste projeto
 
+Resumo de ponta a ponta (stack, deploy no ksserver, estado atual): [CONTEXTO.md](CONTEXTO.md). Visão geral do servidor: [../CONTEXTO.md](../CONTEXTO.md).
+
 Leia [IA_MEMORY.md](IA_MEMORY.md), [README.md](README.md) e [MELHORIAS.md](MELHORIAS.md) antes de alterar o projeto.
 
 - Mantenha a aplicação leve: Node.js 24, SQLite nativo, interface sem build e um container Docker.
