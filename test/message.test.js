@@ -32,7 +32,7 @@ test('moderate performance receives obligation and higher KDA receives restraine
   assert.equal(normal.values.kda, '2,00');
   assert.equal(normal.category, 'normal');
   assert.ok(normal.message.endsWith('NÃO FEZ MAIS QUE A OBRIGAÇÃO'));
-  assert.ok(createPreview('carry').message.endsWith('TÁ, FOI BEM. NÃO SE ACOSTUMA KKKKK'));
+  assert.ok(createPreview('carry').message.endsWith('TÁ, FOI BEM. ATÉ RELÓGIO PARADO ACERTA DUAS VEZES POR DIA KKKKK'));
   assert.equal(classifyPerformance({ kills: 7, deaths: 0, assists: 2, lane: 'MID', win: true }), 'carry');
   assert.equal(classifyPerformance({ kills: 7, deaths: 0, assists: 2, lane: 'MID', win: false }), 'normal');
   assert.equal(classifyPerformance({ kills: 0, deaths: 0, assists: 0 }), 'feed');

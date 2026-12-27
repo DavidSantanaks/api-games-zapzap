@@ -45,6 +45,104 @@ const VALUE_LENGTH_BUDGETS = {
   rank: 40, pontos: 12, data: 25, partida_id: 64,
 };
 
+// Frases ácidas (10/11/2026), só para atualizar quem nunca editou.
+const R6_PHRASES_ACID_V1 = {
+  feed: [
+    'KKKKKKKKKKKKK {{nick}} VIROU TAPETE EM {{mapa}}',
+    '{{deaths}} mortes. O drone inimigo já te reconhece pelo nome, {{nick}}.',
+    '{{frag}} em {{mapa}}. Até o refém teve mais impacto que você.',
+    'Morreu na fase de preparação ou só pareceu? KDA {{kda}}.',
+    '{{nick}} foi dar spawn peek e virou estatística do outro time.',
+    'Aberturas {{aberturas}}: você abriu o round, só que pro time inimigo.',
+    '{{hs}} de HS. Tava mirando no pé pra não machucar ninguém?',
+    'Parede reforçada teve mais presença no round que {{nick}}.',
+    '{{deaths}} mortes em {{mapa}}. Passou mais tempo no replay da própria morte que vivo.',
+    'KDA {{kda}}. O time jogou 4 contra 5 e ainda teve que te ouvir no voice.',
+    'Rapel na janela, tiro na cara, tela cinza. Resumo da partida de {{nick}}.',
+    '{{frag}}. Desinstala e reinstala, vai que o problema é o jogo.',
+    '{{nick}} entrou no objetivo só pra conferir se a bomba era bonita.',
+    'Esse {{frag}} merecia ban por antijogo, {{nick}}.',
+  ],
+  normal: [
+    'NÃO FEZ MAIS QUE A OBRIGAÇÃO',
+    'KDA {{kda}}. Nem fede nem cheira, {{nick}}.',
+    '{{frag}} em {{mapa}}. Serviço de estagiário: fez, mas ninguém notou.',
+    'Placar {{placar}}. A resenha no grupo foi mais disputada que a partida.',
+    'Jogou de roamer da própria irrelevância. {{frag}}.',
+    '{{resultado}} em {{mapa}} e ninguém vai lembrar da sua participação.',
+    'Clutches vencidos: {{clutches}}. O resto do tempo foi turismo pelo mapa.',
+    'Drone, reforço, morre no fim. Rotina de quem só cumpre tabela, {{nick}}.',
+    'Partida nota 5 em {{mapa}}. E nota 5 aqui é reprovação.',
+    '{{hs}} de HS. Mirou no peito igual quem tem medo de acertar.',
+    'Jogou pro gasto. Igual café de padaria: ninguém reclama, ninguém elogia.',
+    'KDA {{kda}}: não atrapalhou. É o máximo de elogio que sai daqui.',
+    '{{nick}} trocou um por um a partida inteira. Isso é jogar ou contabilidade?',
+  ],
+  carry: [
+    'TÁ, FOI BEM. NÃO SE ACOSTUMA KKKKK',
+    '{{frag}} em {{mapa}}. Quem tava na conta, {{nick}}? Pode falar.',
+    'KDA {{kda}}. Comemora rápido que na próxima volta a ser tapete.',
+    '{{kills}} abates e já tá se achando no mundial. Desce, {{nick}}.',
+    'Boa partida. Guarda esse print, que vai demorar pra ter outro.',
+    '{{hs}} de HS. Suspeito. Alguém confere essa config aí.',
+    '{{nick}} jogou bem. Anota a data, que é evento raro.',
+    'Aberturas {{aberturas}}. Hoje o entry foi você, e não o inimigo. Milagre.',
+    'O time inimigo devia estar de olho fechado pra deixar {{nick}} fazer {{frag}}.',
+    'Elogio liberado só hoje. Amanhã o grupo volta a te zoar, {{nick}}.',
+    'Carregou hoje pra justificar as próximas dez derrotas.',
+    '{{clutches}} clutches vencidos. Tá bom, toma um elogio, mas devolve amanhã.',
+  ],
+};
+
+// Frases tóxicas (27/12/2026), padrão atual.
+const R6_PHRASES_TOXIC = {
+  feed: [
+    'KKKKKKKKKKKKK {{nick}} VIROU CAPACHO EM {{mapa}}',
+    '{{deaths}} mortes. O drone inimigo já salvou {{nick}} nos favoritos.',
+    '{{frag}} em {{mapa}}. O refém foi mais útil e ficou parado o jogo todo.',
+    'KDA {{kda}}. Morreu tanto que podia ter ficado no menu.',
+    '{{nick}} levou spawn peek e ainda quer culpar o lag.',
+    'Aberturas {{aberturas}}: abriu o round, só que pro time inimigo comemorar.',
+    '{{hs}} de HS. Mirou no pé pra não machucar ninguém, coitadinho.',
+    'A parede reforçada jogou mais que o {{nick}}. E nem se mexeu.',
+    '{{deaths}} mortes em {{mapa}}. Viu mais replay da própria morte que partida.',
+    'KDA {{kda}}. O time jogou 4 contra 5 e ainda aguentou seu choro no voice.',
+    'Rapel, tiro na cara, tela cinza. A carreira inteira de {{nick}} num round.',
+    '{{frag}}. Desinstala. Não é zoeira, é caridade com o seu time.',
+    '{{nick}} entrou no objetivo só pra virar decoração.',
+    'Esse {{frag}} merecia ban por antijogo, {{nick}}. Dos longos.',
+  ],
+  normal: [
+    'NÃO FEZ MAIS QUE A OBRIGAÇÃO',
+    'KDA {{kda}}. Nem fede nem cheira. Tipo você, {{nick}}.',
+    '{{frag}} em {{mapa}}. Se fosse um bot, ninguém ia notar diferença.',
+    'Placar {{placar}}. A partida foi chata e você ajudou nisso.',
+    'Jogou de roamer da própria irrelevância. {{frag}}.',
+    '{{resultado}} em {{mapa}} e sua participação foi decorativa.',
+    'Clutches vencidos: {{clutches}}. No resto do tempo, turismo pelo mapa.',
+    'Drone, reforço, morre no fim. Rotina de quem só ocupa vaga, {{nick}}.',
+    'Partida nota 5 em {{mapa}}. Aqui 5 é reprovação e humilhação pública.',
+    '{{hs}} de HS. Mira no peito de quem tem medo de acertar a cabeça.',
+    'Jogou pro gasto. Café de padaria frio: ninguém quer, mas tá ali.',
+    'KDA {{kda}}: não atrapalhou muito. Que orgulho, hein.',
+    '{{nick}} trocou um por um a partida inteira. Contador, não jogador.',
+  ],
+  carry: [
+    'TÁ, FOI BEM. ATÉ RELÓGIO PARADO ACERTA DUAS VEZES POR DIA KKKKK',
+    '{{frag}} em {{mapa}}. Quem jogou na sua conta, {{nick}}? Fala o nome.',
+    'KDA {{kda}}. Aproveita, que na próxima você volta a ser capacho.',
+    '{{kills}} abates e já quer ir pro mundial. Senta, {{nick}}.',
+    'Boa partida. Emoldura esse print, que outro igual só ano que vem.',
+    '{{hs}} de HS. Suspeito. Alguém confere esse PC aí.',
+    '{{nick}} jogou bem. Alguém chama a imprensa, é notícia.',
+    'Aberturas {{aberturas}}. Pela primeira vez quem caiu primeiro foi o inimigo.',
+    'Fez {{frag}} contra quem? Os caras estavam de monitor desligado?',
+    'Elogio com prazo de validade: vence na próxima fila, {{nick}}.',
+    'Carregou hoje pra compensar as últimas vinte vergonhas.',
+    '{{clutches}} clutches. Toma um elogio, usado e amassado, mas é o que tem.',
+  ],
+};
+
 const DEFAULT_CONFIG = {
   templates: [
     {
@@ -73,53 +171,7 @@ const DEFAULT_CONFIG = {
       ].join('\n'),
     },
   ],
-  phrases: {
-    feed: [
-      'KKKKKKKKKKKKK {{nick}} VIROU TAPETE EM {{mapa}}',
-      '{{deaths}} mortes. O drone inimigo já te reconhece pelo nome, {{nick}}.',
-      '{{frag}} em {{mapa}}. Até o refém teve mais impacto que você.',
-      'Morreu na fase de preparação ou só pareceu? KDA {{kda}}.',
-      '{{nick}} foi dar spawn peek e virou estatística do outro time.',
-      'Aberturas {{aberturas}}: você abriu o round, só que pro time inimigo.',
-      '{{hs}} de HS. Tava mirando no pé pra não machucar ninguém?',
-      'Parede reforçada teve mais presença no round que {{nick}}.',
-      '{{deaths}} mortes em {{mapa}}. Passou mais tempo no replay da própria morte que vivo.',
-      'KDA {{kda}}. O time jogou 4 contra 5 e ainda teve que te ouvir no voice.',
-      'Rapel na janela, tiro na cara, tela cinza. Resumo da partida de {{nick}}.',
-      '{{frag}}. Desinstala e reinstala, vai que o problema é o jogo.',
-      '{{nick}} entrou no objetivo só pra conferir se a bomba era bonita.',
-      'Esse {{frag}} merecia ban por antijogo, {{nick}}.',
-    ],
-    normal: [
-      'NÃO FEZ MAIS QUE A OBRIGAÇÃO',
-      'KDA {{kda}}. Nem fede nem cheira, {{nick}}.',
-      '{{frag}} em {{mapa}}. Serviço de estagiário: fez, mas ninguém notou.',
-      'Placar {{placar}}. A resenha no grupo foi mais disputada que a partida.',
-      'Jogou de roamer da própria irrelevância. {{frag}}.',
-      '{{resultado}} em {{mapa}} e ninguém vai lembrar da sua participação.',
-      'Clutches vencidos: {{clutches}}. O resto do tempo foi turismo pelo mapa.',
-      'Drone, reforço, morre no fim. Rotina de quem só cumpre tabela, {{nick}}.',
-      'Partida nota 5 em {{mapa}}. E nota 5 aqui é reprovação.',
-      '{{hs}} de HS. Mirou no peito igual quem tem medo de acertar.',
-      'Jogou pro gasto. Igual café de padaria: ninguém reclama, ninguém elogia.',
-      'KDA {{kda}}: não atrapalhou. É o máximo de elogio que sai daqui.',
-      '{{nick}} trocou um por um a partida inteira. Isso é jogar ou contabilidade?',
-    ],
-    carry: [
-      'TÁ, FOI BEM. NÃO SE ACOSTUMA KKKKK',
-      '{{frag}} em {{mapa}}. Quem tava na conta, {{nick}}? Pode falar.',
-      'KDA {{kda}}. Comemora rápido que na próxima volta a ser tapete.',
-      '{{kills}} abates e já tá se achando no mundial. Desce, {{nick}}.',
-      'Boa partida. Guarda esse print, que vai demorar pra ter outro.',
-      '{{hs}} de HS. Suspeito. Alguém confere essa config aí.',
-      '{{nick}} jogou bem. Anota a data, que é evento raro.',
-      'Aberturas {{aberturas}}. Hoje o entry foi você, e não o inimigo. Milagre.',
-      'O time inimigo devia estar de olho fechado pra deixar {{nick}} fazer {{frag}}.',
-      'Elogio liberado só hoje. Amanhã o grupo volta a te zoar, {{nick}}.',
-      'Carregou hoje pra justificar as próximas dez derrotas.',
-      '{{clutches}} clutches vencidos. Tá bom, toma um elogio, mas devolve amanhã.',
-    ],
-  },
+  phrases: R6_PHRASES_TOXIC,
 };
 
 /** Elogio na partida do R6: KDA de pelo menos 4 e vitória (decisão do usuário). Derrota, empate ou abandono nunca recebem elogio. */
@@ -189,7 +241,7 @@ export const R6_MATCH_FIELDS = ['playerName', 'mode', 'playlist', 'platformLabel
   'outcome', 'result', 'win', 'endedAt'];
 
 export const r6Messages = createMessageEngine({
-  game: 'r6', variables: R6_MESSAGE_VARIABLES, categories: CATEGORIES, budgets: VALUE_LENGTH_BUDGETS,
+  game: 'r6', previousPhrases: [R6_PHRASES_ACID_V1], variables: R6_MESSAGE_VARIABLES, categories: CATEGORIES, budgets: VALUE_LENGTH_BUDGETS,
   defaults: DEFAULT_CONFIG, values: matchValues, classify: classifyR6Performance, previewMatch, footer: R6_CREDIT,
   ui: {
     categories: [

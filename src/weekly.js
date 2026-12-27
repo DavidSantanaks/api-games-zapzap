@@ -200,7 +200,8 @@ const WEEKLY_CONFIG_V2 = {
   },
 };
 
-const HIGHLIGHT_PHRASES = {
+// Motivos ácidos (10/11/2026), só para atualizar quem nunca editou.
+const HIGHLIGHT_PHRASES_ACID_V1 = {
   destaque_completo: [
     'Ganhou mais do que perdeu e ainda teve KDA {{kda}}. Não se acostuma, {{nick}}, foi alinhamento dos astros.',
     '{{placar}} com KDA {{kda}}. Foi o melhor de um grupo fraco, o que não é bem um elogio.',
@@ -254,6 +255,108 @@ const HIGHLIGHT_PHRASES = {
   ],
 };
 
+// Frases tóxicas (27/12/2026), padrão atual do resumo.
+const WEEKLY_PHRASES_TOXIC = {
+  sumido: [
+    '{{partidas_texto}} na semana. Bot de fila tem mais presença que você, {{nick}}.',
+    'Sumiu igual pai que foi comprar cigarro. {{partidas_texto}} e silêncio.',
+    '{{nick}} jogou {{partidas_texto}} e já quer crachá de membro KKKKK',
+    'Medo de perder ponto ou vergonha de ser ruim, {{nick}}? Os dois, né.',
+    'O monitor caçou {{nick}} a semana toda. Achou {{partidas_texto}}. Patético.',
+    'Não perdeu ponto porque nem teve coragem de abrir o jogo.',
+    'Com {{partidas_texto}} nem dá pra provar que é ruim. Mas todo mundo sabe, {{nick}}.',
+    '{{nick}} só tá no grupo pra ver os outros sofrerem. Covarde e fofoqueiro.',
+  ],
+  bagre: [
+    '{{placar}}. O time adversário já pendurou foto do {{nick}} na parede.',
+    '{{winrate}} de vitória. Moeda jogada pro alto te humilha, {{nick}}.',
+    'KDA {{kda}}. Isso não é estatística, é ficha criminal.',
+    'Com {{derrotas}} derrotas, {{nick}} já é funcionário do mês do time inimigo.',
+    'Semana tão ruim que o matchmaking devia te banir por proteção aos aliados.',
+    'Desinstala, {{nick}}. Sério. {{placar}} não tem desculpa.',
+    '{{nick}} não jogou, fez doação: {{derrotas}} derrotas entregues em domicílio.',
+    'Seus aliados merecem indenização e pedido de desculpa. {{placar}} e KDA {{kda}}.',
+    'Se tivesse vergonha na cara, {{nick}} tinha parado na terceira derrota.',
+  ],
+  mediano: [
+    '{{placar}}. Nem ruim o bastante pra virar meme. Só esquecível, {{nick}}.',
+    '{{winrate}} de vitória. Uma moeda faz isso sem precisar de você.',
+    'Peso morto educado: {{nick}} não ganha jogo, só ocupa vaga.',
+    'Semana de figurante. O time decidiu tudo e {{nick}} só assinou embaixo.',
+    'Na média. E na média mora quem vai morrer no mesmo rank, {{nick}}.',
+    '{{placar}}: não carrega ninguém e ainda reclama do time. Clássico.',
+    'Nem a zoeira nem o elogio quiseram {{nick}}. Ficou com o desprezo.',
+  ],
+  obrigacao: [
+    'NÃO FEZ MAIS QUE A OBRIGAÇÃO, E AINDA DEMOROU.',
+    '{{winrate}} de vitória. Quer troféu de participação, {{nick}}? Não tem.',
+    'Ganhou mais do que perdeu. Isso se chama jogar, {{nick}}. Não é feito.',
+    '{{placar}}. Positivo, mas todo mundo sabe quem te carregou.',
+    'Semana razoável. Guarda o print pra quando fizer algo que preste, {{nick}}.',
+    'Ficou um pouco acima da média e já tá se achando. Desce, {{nick}}.',
+    'KDA {{kda}}. Bonitinho e esquecível. Amanhã ninguém lembra.',
+  ],
+  elogio: [
+    'Tá, {{nick}}, foi bom: {{placar}} e KDA {{kda}}. Curte, que não volta tão cedo.',
+    'Semana absurda. Quem tava na sua conta, {{nick}}? Fala que a gente não conta.',
+    '{{winrate}} de vitória. Vou elogiar uma vez e negar até a morte.',
+    'Jogou muito. Agora volta a ser ruim antes que alguém se acostume.',
+    'Respeito, {{nick}}. Mas se mandar print no grupo, o respeito acaba.',
+    'Semana de smurf. Suspeito demais. {{placar}} não combina com você.',
+  ],
+  destaque_completo: [
+    'Ganhou e ainda teve KDA {{kda}}. Foi sorte, {{nick}}, não se ilude.',
+    '{{placar}} com KDA {{kda}}. O melhor de um grupo de bagres. Que honra, hein.',
+    'Destaque por fazer o básico: {{placar}}. O nível aqui tá no subsolo.',
+    'KDA {{kda}} e {{winrate}} de vitória. Caolho em terra de cego, {{nick}}.',
+    'Destaque da semana. Aproveita, que semana que vem você volta pro esgoto com a gente.',
+  ],
+  destaque_kda: [
+    'Destaque pelo KDA {{kda}}, porque pelo placar ({{placar}}) era bagre. Matou todo mundo e perdeu igual.',
+    '{{derrotas}} derrotas e mesmo assim é o destaque. Isso diz mais do grupo que de você.',
+    'Carregou o time direitinho... direto pra derrota. {{placar}} com KDA {{kda}}.',
+    'Estatística de pro player, resultado de bagre: {{placar}}. Destaque por pena, {{nick}}.',
+    'KDA {{kda}} e {{winrate}} de vitória. Farmou kill enquanto o jogo ia pro ralo.',
+    'O grupo tá tão podre que o destaque perdeu {{derrotas}} de {{partidas}}. Vergonha coletiva.',
+  ],
+  menos_bagre_carona: [
+    'Destaque não, carona: {{placar}} com KDA {{kda}}. O time te arrastou pelo chão, {{nick}}.',
+    '{{vitorias}} vitórias morrendo mais do que matando. Mochila com perna.',
+    'O placar diz primeiro, o KDA {{kda}} diz passageiro. Pagou a passagem, {{nick}}?',
+    'Primeiro com KDA {{kda}}. Só o bagre mais sortudo do aquário.',
+  ],
+  menos_bagre_fraco: [
+    'Ninguém mereceu destaque. {{nick}} só foi o menos lixo: {{placar}} e KDA {{kda}}.',
+    'Medalha de lata pro {{nick}}. Nem ele merecia, os outros só conseguiram ser piores.',
+    'Com {{placar}} e KDA {{kda}}, ser primeiro aqui é ganhar concurso de quem tropeçou menos.',
+    'Semana tão podre que o melhor do grupo fez {{placar}}. Destaque fica pra quando alguém aprender a jogar.',
+  ],
+  bagre_completo: [
+    'Bagre completo: {{placar}} e KDA {{kda}}. Perdeu, morreu e ainda deu ouro pro inimigo.',
+    '{{derrotas}} derrotas e KDA {{kda}}. Fez estágio não remunerado no time adversário.',
+    'Nem o KDA salvou: {{kda}}. {{nick}} é peso morto com internet boa.',
+    'Perdeu, morreu, perdeu de novo. {{placar}}. Desinstala com urgência, {{nick}}.',
+  ],
+  bagre_derrotas: [
+    'KDA {{kda}} bonitinho, mas {{placar}}. Matou muito e não ganhou nada. Figurante com arma.',
+    'Estatística pra print, placar pra chorar: {{placar}}. Bagre com KDA de influencer.',
+    '{{derrotas}} derrotas com KDA {{kda}}. Joga pra si e afunda o time. Egoísta e bagre.',
+    'Bagre pelo resultado: {{winrate}} de vitória. KDA {{kda}} não paga essa conta, {{nick}}.',
+  ],
+  bagre_carona: [
+    'Ganhou {{vitorias}}, mas com KDA {{kda}}. Pegou carona e ainda quer dividir o prêmio.',
+    'O placar ({{placar}}) engana, o KDA {{kda}} não. Foi carregado igual mala, {{nick}}.',
+    'Bagre de mochila: a vitória é dos outros, a morte é toda sua. KDA {{kda}}.',
+    '{{placar}} com KDA {{kda}}. Sem você atrapalhando, o time ganhava todas.',
+  ],
+  bagre_lanterna: [
+    'Último de uma semana boa. Bagre por comparação, mas bagre, {{nick}}.',
+    '{{placar}} e KDA {{kda}}. Num grupo de gente normal passava. Aqui é lanterna.',
+    'Bagre técnico: nem foi tão mal, só foi pior que todo mundo. Dói mais assim.',
+    'O grupo jogou bem e {{nick}} veio de enfeite. Lanterna com {{winrate}} de vitória.',
+  ],
+};
+
 const DEFAULT_WEEKLY_CONFIG = {
   template: [
     '📅 RESUMO SEMANAL — {{jogo}}', 'Semana de {{periodo}}',
@@ -264,8 +367,11 @@ const DEFAULT_WEEKLY_CONFIG = {
   ].join('\n'),
   line: '{{posicao}} {{player}} — {{partidas_texto}} · {{placar}} ({{winrate}}) · KDA {{kda}}\n{{zoeira}}',
   inactiveLine: WEEKLY_CONFIG_V1.inactiveLine,
-  phrases: { ...WEEKLY_CONFIG_V2.phrases, ...HIGHLIGHT_PHRASES },
+  phrases: WEEKLY_PHRASES_TOXIC,
 };
+
+// Grupos de frases de padrões antigos: só servem para reconhecer categorias que o usuário nunca editou.
+const PREVIOUS_WEEKLY_POOLS = [WEEKLY_CONFIG_V1.phrases, WEEKLY_CONFIG_V2.phrases, HIGHLIGHT_PHRASES_ACID_V1];
 
 export const getDefaultWeeklyConfig = () => structuredClone(DEFAULT_WEEKLY_CONFIG);
 /** Verdadeiro quando a configuração salva é um padrão antigo nunca editado pelo usuário. */
@@ -278,10 +384,12 @@ export const isLegacyWeeklyConfig = config => [WEEKLY_CONFIG_V1, WEEKLY_CONFIG_V
 export function upgradeWeeklyConfig(config) {
   if (isLegacyWeeklyConfig(config)) return getDefaultWeeklyConfig();
   if (!record(config) || !record(config.phrases)) return config;
-  const missing = PHRASE_KEYS.filter(key => !Object.hasOwn(config.phrases, key));
-  if (!missing.length) return config;
   const defaults = getDefaultWeeklyConfig().phrases;
-  return { ...config, phrases: { ...config.phrases, ...Object.fromEntries(missing.map(key => [key, defaults[key]])) } };
+  // Ganha o padrão atual a categoria ausente ou idêntica a um padrão antigo; a editada fica como está.
+  const stale = PHRASE_KEYS.filter(key => !Object.hasOwn(config.phrases, key)
+    || PREVIOUS_WEEKLY_POOLS.some(pools => JSON.stringify(pools[key]) === JSON.stringify(config.phrases[key])));
+  if (!stale.length) return config;
+  return { ...config, phrases: { ...config.phrases, ...Object.fromEntries(stale.map(key => [key, defaults[key]])) } };
 }
 
 // ---------------------------------------------------------------------------
@@ -651,3 +759,4 @@ export function exampleWeekSummaries(game) {
 }
 export const WEEKLY_CONFIG_V1_FOR_TESTS = structuredClone(WEEKLY_CONFIG_V1);
 export const WEEKLY_CONFIG_V2_FOR_TESTS = structuredClone(WEEKLY_CONFIG_V2);
+export const HIGHLIGHT_PHRASES_ACID_V1_FOR_TESTS = structuredClone(HIGHLIGHT_PHRASES_ACID_V1);

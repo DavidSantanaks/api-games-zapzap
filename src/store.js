@@ -128,8 +128,10 @@ export class Store {
       this.db.prepare("DELETE FROM weekly_standings WHERE game='r6'").run();
       this.db.prepare('INSERT INTO app_migrations(name) VALUES (?)').run('r6-only-ranked-v1');
     }
-    // Frases mais ácidas (10/11/2026): só troca categorias idênticas a um padrão antigo, em cada jogo.
-    if (!this.db.prepare('SELECT 1 FROM app_migrations WHERE name=?').get('message-acid-phrases-v1')) {
+    // Frases mais ácidas (10/11/2026) e mais tóxicas (27/12/2026): só troca categorias idênticas a um
+    // padrão antigo, em cada jogo. Cada versão roda uma vez.
+    for (const migration of ['message-acid-phrases-v1', 'message-toxic-phrases-v1']) {
+      if (this.db.prepare('SELECT 1 FROM app_migrations WHERE name=?').get(migration)) continue;
       for (const game of GAME_IDS) {
         const engine = messagesFor(game);
         const current = this.messageConfig(game);
@@ -151,7 +153,7 @@ export class Store {
         }
         if (updated) this.updateMessageConfig({ ...current, phrases }, game);
       }
-      this.db.prepare('INSERT INTO app_migrations(name) VALUES (?)').run('message-acid-phrases-v1');
+      this.db.prepare('INSERT INTO app_migrations(name) VALUES (?)').run(migration);
     }
   }
 

@@ -405,3 +405,17 @@ test('LoL Arena matches stay out of the weekly count; old queued Arena messages 
     assert.equal(store.weeklyStandings('cs2').length, 1, 'outros jogos ficam intactos');
   } finally { store.close(); }
 });
+
+test('weekly acid pools that were never edited become the toxic defaults; edited pools stay', async () => {
+  const { upgradeWeeklyConfig, HIGHLIGHT_PHRASES_ACID_V1_FOR_TESTS, WEEKLY_CONFIG_V2_FOR_TESTS } = await import('../src/weekly.js');
+  const defaults = getDefaultWeeklyConfig();
+  const saved = structuredClone(defaults);
+  saved.phrases = { ...WEEKLY_CONFIG_V2_FOR_TESTS.phrases, ...HIGHLIGHT_PHRASES_ACID_V1_FOR_TESTS };
+  saved.phrases.bagre_lanterna = ['Minha frase, {{nick}}.'];
+  const upgraded = upgradeWeeklyConfig(saved);
+  assert.deepEqual(upgraded.phrases.bagre_lanterna, ['Minha frase, {{nick}}.']);
+  assert.deepEqual(upgraded.phrases.bagre, defaults.phrases.bagre);
+  assert.deepEqual(upgraded.phrases.destaque_kda, defaults.phrases.destaque_kda);
+  assert.deepEqual(validateWeeklyConfig(upgraded), upgraded);
+  assert.equal(upgradeWeeklyConfig(upgraded), upgraded, 'roda uma vez: o resultado não muda de novo');
+});
