@@ -29,12 +29,17 @@
     setTimeout(() => node.remove(), error ? 7000 : 4500);
   }
   async function api(path, method = 'GET', body) {
-    const response = await fetch(path, {
-      method,
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      cache: 'no-store',
-    });
+    let response;
+    try {
+      response = await fetch(path, {
+        method,
+        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        cache: 'no-store',
+      });
+    } catch {
+      throw new Error('Não foi possível conectar ao servidor. Confira se o app está rodando.');
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `Não foi possível concluir a ação (${response.status}).`);
     return data;
@@ -45,7 +50,7 @@
   function setSaveState() {
     const badge = $('weekly-save-state');
     const changed = draft && dirty();
-    badge.textContent = changed ? 'Rascunho não salvo' : 'Salvo';
+    badge.textContent = changed ? 'Não salvo' : 'Salvo';
     badge.className = `badge ${changed ? 'badge-pending' : 'badge-neutral'}`;
     $('weekly-save-config').disabled = !changed;
   }
@@ -53,7 +58,7 @@
   function renderSchedule() {
     const { settings, next } = state;
     $('weekly-toggle').checked = settings.enabled;
-    $('weekly-toggle-label').textContent = settings.enabled ? 'Ativo' : 'Desativado';
+    $('weekly-toggle-label').textContent = settings.enabled ? 'Ligado' : 'Desligado';
     $('weekly-day').value = String(settings.day);
     $('weekly-hour').value = String(settings.hour);
     const when = new Date(next.scheduledAt);
@@ -122,13 +127,14 @@
       const item = el('details', 'weekly-report');
       const summary = el('summary');
       const [label, badgeClass] = STATUS[report.status] || [report.status, 'badge-neutral'];
-      summary.append(el('span', 'weekly-report-game', gameLabel(report.game)), el('span', 'weekly-report-period', report.period), el('span', `badge ${badgeClass}`, label));
+      summary.append(el('span', 'weekly-report-game', gameLabel(report.game)), el('span', 'weekly-report-period', report.period));
+      if (report.status !== 'sent') summary.append(el('span', `badge ${badgeClass}`, label));
       item.append(summary);
       if (report.error) item.append(el('p', 'inline-error weekly-error', report.error));
       if (report.message) item.append(el('pre', 'weekly-report-message', report.message));
       else item.append(el('p', 'count-label', 'Ninguém jogou nesta semana, então nada foi enviado.'));
       if (report.status === 'failed') {
-        const retry = el('button', 'text-link', 'Tentar enviar de novo ↻');
+        const retry = el('button', 'text-link', 'Tentar enviar de novo');
         retry.type = 'button';
         retry.addEventListener('click', async () => {
           retry.disabled = true;
@@ -227,7 +233,7 @@
     if (!draft) return;
     const id = ++previewRequest;
     const source = $('weekly-preview-source').value;
-    $('weekly-preview-tag').textContent = `${gameLabel(game)} · PRÉVIA`;
+    $('weekly-preview-tag').textContent = gameLabel(game);
     try {
       const result = await api('/api/weekly/preview', 'POST', { game, source, config: draft });
       if (id !== previewRequest) return;
@@ -268,12 +274,34 @@
 
   function setGame(value) {
     game = value === 'cs2' || value === 'r6' ? value : 'lol';
-    $('weekly-eyebrow').textContent = `O BALANÇO DA SEMANA · ${gameLabel(game)}`;
     schedulePreview();
     loadHall();
   }
 
+  // Abas Configurar / Enviados / Ranking: clique ou setas do teclado.
+  function bindTabs() {
+    const tabs = ['config', 'sent', 'ranking'].map(key => ({ tab: $(`weekly-tab-${key}`), panel: $(`weekly-panel-${key}`) }));
+    const select = (index, focus = false) => tabs.forEach(({ tab, panel }, position) => {
+      const current = position === index;
+      tab.classList.toggle('active', current);
+      tab.setAttribute('aria-selected', String(current));
+      tab.tabIndex = current ? 0 : -1;
+      panel.hidden = !current;
+      if (current && focus) tab.focus();
+    });
+    tabs.forEach(({ tab }, index) => {
+      tab.addEventListener('click', () => select(index));
+      tab.addEventListener('keydown', event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        select((index + step + tabs.length) % tabs.length, true);
+      });
+    });
+  }
+
   function bind() {
+    bindTabs();
     const hours = $('weekly-hour');
     hours.replaceChildren(...Array.from({ length: 24 }, (_, hour) => {
       const option = el('option', '', `${String(hour).padStart(2, '0')}h`);

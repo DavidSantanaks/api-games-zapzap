@@ -5,6 +5,8 @@
   let activeGame = 'lol';
   window.ggActiveGame = activeGame;
   let filter = 'all';
+  const PAGE_SIZE = 20;
+  let visibleMatches = PAGE_SIZE;
   let intervalDirty = false;
   let groupsLoaded = false;
   let groupsLoading = false;
@@ -141,9 +143,7 @@
     });
     const isCs2 = game === 'cs2';
     const isR6 = game === 'r6';
-    $('active-game-eyebrow').textContent = isR6 ? 'RAINBOW SIX SIEGE · RANQUEADA, PADRÃO E LEGEND' : isCs2 ? 'COUNTER-STRIKE 2 · PREMIER E COMPETITIVO' : 'LEAGUE OF LEGENDS';
-    $('brand-subtitle').textContent = isR6 ? 'DO RAPEL PRO GRUPO' : isCs2 ? 'DO BOMB PRO GRUPO' : 'DO NEXUS PRO GRUPO';
-    $('preview-game-tag').textContent = isR6 ? 'EXEMPLO · R6' : isCs2 ? 'EXEMPLO · CS2' : 'EXEMPLO';
+    $('preview-game-tag').textContent = isR6 ? 'R6' : isCs2 ? 'CS2' : 'LoL';
     $('players-footnote-text').textContent = isR6
       ? 'Ao cadastrar, a partida mais recente vira referência. Só novas partidas ranqueadas (Solo/Duo e Flex) e Legend Division geram mensagens (Data by Stats.cc).'
       : isCs2
@@ -156,6 +156,7 @@
     syncFormMode();
     lastPlayerRender = '';
     lastMatchRender = '';
+    visibleMatches = PAGE_SIZE;
     if (state) render();
     if (changedGame) {
       loadPreview(selectedScenario);
@@ -174,18 +175,20 @@
   }
   function render() {
     const stats = scopedStats();
-    for (const key of ['players', 'matches', 'sent', 'pending']) $('stat-' + key).textContent = stats[key] ?? 0;
     $('riot-notice').hidden = activeGame !== 'lol' || !!state.riotConfigured;
     $('cs2-notice').hidden = activeGame !== 'cs2' || !!state.cs2Configured;
     $('r6-notice').hidden = activeGame !== 'r6' || !!state.r6Configured;
     const active = !!state.settings.monitoringEnabled;
     const monitor = state.monitor || {};
     if (!busyButtons.has($('monitor-toggle'))) $('monitor-toggle').checked = active;
-    $('toggle-label').textContent = active ? 'Ativo' : 'Ativar';
+    $('toggle-label').textContent = active ? 'Desligar monitor' : 'Ligar monitor';
     $('monitor-badge').textContent = monitor.running ? 'Verificando' : active ? 'Ativo' : 'Pausado';
     $('monitor-badge').className = 'badge ' + (active ? 'badge-lime' : 'badge-neutral');
-    const last = monitor.lastCheckAt ? `Última verificação: ${date(monitor.lastCheckAt)}` : 'Aguardando a primeira verificação';
-    $('monitor-detail').textContent = monitor.running ? 'Consultando novas partidas…' : active ? `${last}. Intervalo: ${state.settings.pollIntervalSeconds}s.` : 'Ative para detectar partidas e enviar os resumos ao grupo.';
+    const last = monitor.lastCheckAt ? `Última verificação em ${date(monitor.lastCheckAt)}` : 'Aguardando a primeira verificação';
+    const count = (value, one, many) => `${value ?? 0} ${value === 1 ? one : many}`;
+    const totals = [count(stats.players, 'player', 'players'), count(stats.sent, 'mensagem enviada', 'mensagens enviadas'), stats.pending ? `${stats.pending} na fila` : ''];
+    const status = monitor.running ? 'Consultando novas partidas…' : active ? last : 'Ligue para detectar partidas e enviar as mensagens ao grupo';
+    $('monitor-detail').textContent = [status, ...totals].filter(Boolean).join(' · ');
     $('monitor-error').hidden = !monitor.lastError;
     $('monitor-error').textContent = monitor.lastError || '';
     if (!intervalDirty && document.activeElement !== $('poll-interval')) $('poll-interval').value = state.settings.pollIntervalSeconds;
@@ -194,11 +197,8 @@
     renderWhatsApp();
     syncDisabledStates();
   }
-  function emptyList(title, copy, symbol = '◎', compact = false) {
+  function emptyList(title, copy, compact = false) {
     const node = el('div', `empty-state${compact ? ' compact' : ''}`);
-    const icon = el('span', 'empty-symbol', symbol);
-    icon.setAttribute('aria-hidden', 'true');
-    node.append(icon);
     if (title) node.append(el('h3', '', title));
     node.append(el('p', '', copy));
     return node;
@@ -220,10 +220,9 @@
     list.replaceChildren();
     if (!players.length) {
       list.append(emptyList(
-        'Quem vai ser o primeiro?',
+        'Nenhum player cadastrado',
         activeGame === 'r6' ? 'Escolha a plataforma e informe o nick do Siege para começar.'
           : activeGame === 'cs2' ? 'Adicione o SteamID64 de um player para começar.' : 'Adicione o Riot ID de um player para começar.',
-        '◎',
         true
       ));
       return;
@@ -286,25 +285,26 @@
   }
   function renderMatches() {
     const gameMatches = (state.matches || []).filter(match => (match.game || 'lol') === activeGame);
-    const signature = activeGame + ':' + filter + ':' + JSON.stringify(gameMatches);
+    const signature = activeGame + ':' + filter + ':' + visibleMatches + ':' + JSON.stringify(gameMatches);
     if (signature === lastMatchRender) return;
     lastMatchRender = signature;
     $('history-count').textContent = `${gameMatches.length} ${gameMatches.length === 1 ? 'partida' : 'partidas'}`;
     const list = $('matches-list');
     const matches = gameMatches.filter(match => filter === 'all' || match.status === filter);
     list.replaceChildren();
+    $('matches-more').hidden = matches.length <= visibleMatches;
     if (!matches.length) {
-      list.append(filter === 'all' ? emptyList('A próxima partida já tem plateia.', 'Cadastre um player e ative o monitor. As novas partidas aparecem aqui.', '▤') : emptyList('Nenhuma partida por aqui.', 'As partidas com esse status aparecerão nesta lista.', '▤'));
+      list.append(filter === 'all' ? emptyList('Nenhuma partida ainda', 'Cadastre um player e ligue o monitor. As novas partidas aparecem aqui.') : emptyList('', 'Nenhuma partida com esse status.'));
       return;
     }
-    for (const match of matches) {
+    for (const match of matches.slice(0, visibleMatches)) {
       const isCs2 = match.game === 'cs2';
       const isR6 = match.game === 'r6';
       const outcome = isCs2 || isR6
         ? (match.result || (match.win === true ? 'win' : match.win === false ? 'loss' : 'draw'))
         : (match.win ? 'win' : 'loss');
       const toneClass = outcome === 'win' ? '' : outcome === 'draw' ? ' draw' : ' loss';
-      const resultText = isR6 && match.outcome === 'abandon' ? 'ABANDONO' : outcome === 'win' ? 'VITÓRIA' : outcome === 'draw' ? 'EMPATE' : 'DERROTA';
+      const resultText = isR6 && match.outcome === 'abandon' ? 'Abandono' : outcome === 'win' ? 'Vitória' : outcome === 'draw' ? 'Empate' : 'Derrota';
       const tileSource = isR6 ? (match.mapLabel || 'R6') : isCs2 ? (match.mapLabel || match.map || 'CS').replace(/^(?:de|cs)_/i, '') : (match.champion || '?');
       const row = el('div', 'match-row');
       row.append(el('span', 'result-stripe' + toneClass), el('div', 'champion-tile', tileSource.slice(0, 2).toUpperCase()));
@@ -337,8 +337,9 @@
       main.addEventListener('click', () => openMatch(match));
       row.append(main, el('strong', 'match-kda', `${match.kills}/${match.deaths}/${match.assists}`));
       const right = el('div', 'match-right');
-      right.append(el('span', 'badge ' + (match.status === 'sent' ? 'badge-lime' : match.status === 'failed' ? 'badge-error' : 'badge-pending'), statusLabels[match.status] || match.status));
-      const detail = el('button', 'text-link', match.status === 'failed' ? 'Tentar de novo ↻' : 'Ver mensagem ↗');
+      // Enviada é o normal: etiqueta só quando a mensagem ainda não chegou ao grupo.
+      if (match.status !== 'sent') right.append(el('span', 'badge ' + (match.status === 'failed' ? 'badge-error' : 'badge-pending'), statusLabels[match.status] || match.status));
+      const detail = el('button', 'text-link', match.status === 'failed' ? 'Tentar de novo' : 'Ver mensagem');
       detail.type = 'button';
       if (match.status === 'failed') {
         detail.title = match.error || 'Recolocar mensagem na fila';
@@ -389,7 +390,7 @@
     $('whatsapp-error').textContent = wa.error || '';
     $('group-controls').hidden = !connected;
     $('connect-whatsapp').hidden = connected || qr;
-    $('connect-whatsapp').textContent = wa.state === 'connecting' ? 'Aguardando conexão…' : 'Conectar com QR Code ↗';
+    $('connect-whatsapp').textContent = wa.state === 'connecting' ? 'Aguardando conexão…' : 'Conectar com QR Code';
     // Com erro e sem conexão, o botão também permite apagar a sessão que está travando um novo QR Code.
     $('disconnect-whatsapp').hidden = !(connected || qr || wa.state === 'connecting' || wa.error);
     $('disconnect-whatsapp').textContent = connected ? 'Desconectar conta' : wa.error ? 'Apagar sessão e gerar novo QR' : 'Cancelar conexão';
@@ -470,12 +471,13 @@
   document.querySelectorAll('[data-game-tab]').forEach(button => {
     button.addEventListener('click', () => setActiveGame(button.dataset.gameTab));
   });
-  $('poll-interval').addEventListener('input', () => { intervalDirty = true; });
+  $('poll-interval').addEventListener('input', () => { intervalDirty = true; $('save-interval').hidden = false; });
   $('interval-form').addEventListener('submit', event => {
     event.preventDefault();
     action($('save-interval'), async () => {
       await api('/api/settings', 'PUT', { pollIntervalSeconds: Number($('poll-interval').value) });
       intervalDirty = false;
+      $('save-interval').hidden = true;
       toast('Intervalo atualizado.');
       await refresh();
     });
@@ -586,12 +588,19 @@
   });
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
     filter = button.dataset.filter;
+    visibleMatches = PAGE_SIZE;
     document.querySelectorAll('[data-filter]').forEach(tab => {
       tab.classList.toggle('active', tab === button);
       tab.setAttribute('aria-pressed', String(tab === button));
     });
     if (state) renderMatches();
   }));
+  $('show-more-matches').addEventListener('click', () => {
+    const first = visibleMatches;
+    visibleMatches += PAGE_SIZE;
+    renderMatches();
+    $('matches-list').children[first]?.querySelector('.match-main')?.focus();
+  });
   document.querySelectorAll('[data-scenario]').forEach(button => button.addEventListener('click', () => loadPreview(button.dataset.scenario)));
   $('close-dialog').addEventListener('click', () => $('message-dialog').close());
   $('message-dialog').addEventListener('click', event => {

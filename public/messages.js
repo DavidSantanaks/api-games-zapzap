@@ -34,7 +34,6 @@
   const categoryLabel = key => session()?.categories.find(item => item.key === key)?.label || key;
   const bandLabels = { feed: 'Zoeira', normal: 'Não fez mais que a obrigação', carry: 'Elogio moderado' };
   const praiseKda = () => (currentGame === 'cs2' ? '3' : '4');
-  const gameTag = game => ({ lol: 'LOL', cs2: 'CS2', r6: 'R6' })[game] || 'LOL';
   const bandRangesFor = () => ({ feed: 'KDA < 1', normal: 'KDA ≥ 1 sem elogio', carry: `KDA ≥ ${praiseKda()} e vitória` });
 
   function showPerformance(result) {
@@ -66,10 +65,16 @@
     setTimeout(() => item.remove(), error ? 7000 : 4500);
   }
   async function request(path, { method = 'GET', body, signal } = {}) {
-    const response = await fetch(path, {
-      method, cache: 'no-store', signal,
-      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-    });
+    let response;
+    try {
+      response = await fetch(path, {
+        method, cache: 'no-store', signal,
+        ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      });
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      throw new Error('Não foi possível conectar ao servidor. Confira se o app está rodando.');
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Não foi possível concluir a operação.');
     return data;
@@ -79,8 +84,8 @@
     const isSaving = savingGames.has(currentGame);
     const isLoading = loadingGames.has(currentGame);
     const hasChanges = Boolean(active?.draft && JSON.stringify(active.draft) !== active.saved);
-    $('message-save-state').textContent = isSaving ? 'Salvando…' : isLoading && !active ? 'Carregando' : hasChanges ? 'Rascunho não salvo' : 'Tudo salvo';
-    $('message-save-state').className = 'badge ' + (hasChanges ? 'badge-pending' : active ? 'badge-lime' : 'badge-neutral');
+    $('message-save-state').textContent = isSaving ? 'Salvando…' : isLoading && !active ? 'Carregando' : hasChanges ? 'Não salvo' : 'Salvo';
+    $('message-save-state').className = 'badge ' + (hasChanges ? 'badge-pending' : 'badge-neutral');
     $('save-messages').disabled = !active?.draft || !hasChanges || isSaving || isLoading;
     $('save-messages').setAttribute('aria-busy', String(isSaving));
   }
@@ -108,8 +113,6 @@
   }
   function renderGameChrome() {
     const isCs2 = currentGame === 'cs2';
-    const eyebrow = $('studio-eyebrow');
-    if (eyebrow) eyebrow.textContent = `VOCÊ ESCREVE A RESENHA · ${gameTag(currentGame)}`;
     const note = $('studio-kda-note');
     if (note) {
       note.textContent = currentGame === 'r6'

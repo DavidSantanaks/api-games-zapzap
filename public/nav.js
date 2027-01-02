@@ -23,8 +23,12 @@
   function show(id, { scroll = true } = {}) {
     for (const view of views) view.hidden = view.dataset.view !== id;
     for (const link of links) {
-      if (link.dataset.viewLink === id) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
+      if (link.dataset.viewLink === id) {
+        link.setAttribute('aria-current', 'page');
+        // No celular o menu rola para o lado: o item atual precisa ficar à vista.
+        const nav = link.parentElement;
+        nav.scrollLeft = link.offsetLeft - nav.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+      } else link.removeAttribute('aria-current');
     }
     document.body.dataset.view = id;
     document.title = `GG Report · ${TITLES[id]}`;
