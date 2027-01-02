@@ -9,7 +9,7 @@
 ![Docker](https://img.shields.io/badge/Docker-1%20container-2496ed?logo=docker&logoColor=white)
 ![WhatsApp](https://img.shields.io/badge/WhatsApp-Baileys%20(n%C3%A3o%20oficial)-25d366?logo=whatsapp&logoColor=white)
 
-<img src="docs/painel.webp" alt="Painel do GG Report com contadores, monitor e últimas partidas" width="900">
+<img src="docs/painel.webp" alt="Painel do GG Report com monitor e últimas partidas" width="900">
 
 </div>
 
